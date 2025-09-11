@@ -1,15 +1,17 @@
 import sys
 from PIL import Image
+from rich.console import Console
+from rich.text import Text
 
 # TODO: Define your character ramp
 ASCII_CHARS = ".:-=+*#%@"  # 10 characters covering 0-255 brightness
 
-def resize_and_grayscale(image, new_width=100):
-    """Resize image maintaining aspect ratio and convert to grayscale"""
+def resize_image(image, new_width=100):
+    """Resize image maintaining aspect ratio"""
     width, height = image.size
     aspect_ratio = height / width
     new_height = int(new_width * aspect_ratio * 0.55)  # 0.55 compensates for character aspect ratio
-    return image.resize((new_width, new_height)).convert('L')
+    return image.resize((new_width, new_height))
 
 def map_pixel_to_char(pixel_value):
     """Map grayscale pixel value (0-255) to ASCII character"""
@@ -30,23 +32,33 @@ def main():
     except FileNotFoundError:
         print(f"Error: File not found at '{image_path}'")
         return
-    # Process image
-    grayscale_image = resize_and_grayscale(image)
-    pixels = list(grayscale_image.getdata())
-    width, height = grayscale_image.size
+     # Process image
+    resized_image = resize_image(image)
+    grayscale_image = resized_image.convert('L')
     
-    # Build ASCII art string
-    ascii_art = ""
+    # Get pixel data
+    color_pixels = list(resized_image.getdata())
+    gray_pixels = list(grayscale_image.getdata())
+    width, height = resized_image.size
+    
+    # Create console for rich output
+    console = Console()
+    
+    # Build and print colored ASCII art
     for i in range(height):
-        line = "".join(map_pixel_to_char(pixels[i * width + j]) for j in range(width))
-        ascii_art += line + "\n"
-    
-    print(ascii_art)
-    # --- Your main logic will go here ---
-    # 1. Resize and convert the image
-    # 2. Get the pixel data
-    # 3. Build the ASCII string
-    # 4. Print the final art
+        line_text = Text()
+        for j in range(width):
+            idx = i * width + j
+            char = map_pixel_to_char(gray_pixels[idx])
+            
+            # Get RGB color from original image
+            r, g, b = color_pixels[idx][:3]  # Handle RGBA images
+            
+            # Add character with color to the line
+            line_text.append(char, style=f"rgb({r},{g},{b})")
+        
+        # Print the line
+        console.print(line_text)
     
     print("ASCII Art generation is ready to be built!")
 
