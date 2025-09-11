@@ -47,14 +47,26 @@ ASCII Artify is an innovative Python tool that transforms ordinary images and re
 📦 **Lightweight Dependencies** - Minimal third-party library requirements
 🐍 **Python Native** - Pure Python implementation, easy to understand and extend
 
-## Quick Start
+# Setup Instructions
+
+## Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+## Save the photo
+Under the assets folder
+
+## Run the ordinary images tool
+**python main.py assets/ + filename**
+
+### Example
+```bash
+python main.py assets/hkust-logo.jpeg 
+
+```
+
+## Run the webcam tool
 
 ```bash
-# Install dependencies
-pip install -r requirements.txt
-
-# Convert image
-python main.py your_image.jpg
-
-# Start live camera
-python main.py --webcam
+python webcam.py --webcam
+```
